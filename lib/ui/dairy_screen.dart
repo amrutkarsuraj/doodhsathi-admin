@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/admin_state.dart';
 import '../data/dairy.dart';
+import 'edit_dairy.dart';
 import 'issue_screen.dart';
 import 'key_screen.dart';
 import 'look.dart';
@@ -33,6 +34,11 @@ class DairyScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text('${dairy.name} · ${dairy.code}'),
         actions: [
+          IconButton(
+            tooltip: 'Correct these details',
+            onPressed: () => EditDairy.show(context, dairy),
+            icon: const Icon(Icons.edit_outlined),
+          ),
           IconButton(
             tooltip: 'Remove from the register',
             onPressed: () => _confirmRemove(context, ref, dairy),

@@ -3,6 +3,7 @@ import 'package:doodhsathi_admin/data/dairy.dart';
 import 'package:doodhsathi_admin/data/register.dart';
 import 'package:doodhsathi_admin/data/store.dart';
 import 'package:doodhsathi_admin/ui/dairy_screen.dart';
+import 'package:doodhsathi_admin/ui/edit_dairy.dart';
 import 'package:doodhsathi_admin/ui/home_screen.dart';
 import 'package:doodhsathi_admin/ui/issue_screen.dart';
 import 'package:doodhsathi_admin/ui/key_screen.dart';
@@ -22,7 +23,7 @@ late SigningKeys _keys;
 const _narrow = Size(620, 800);
 const _wide = Size(1280, 900);
 
-Future<void> _show(
+Future<AdminNotifier> _show(
   WidgetTester tester,
   Widget page, {
   Register register = const Register.empty(),
@@ -50,6 +51,8 @@ Future<void> _show(
 
   await notifier.ready;
   await tester.pumpAndSettle();
+
+  return notifier;
 }
 
 Dairy _dairy({
@@ -277,6 +280,48 @@ void main() {
       );
 
       expect(find.textContaining('Licence ended'), findsOneWidget);
+    });
+
+    testWidgets('its details can be corrected without issuing anything',
+        (tester) async {
+      final notifier = await _show(
+        tester,
+        const DairyScreen('D001'),
+        register: Register([_dairy()]),
+      );
+
+      await tester.tap(find.byTooltip('Correct these details'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EditDairy), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(1), '9000000000');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(notifier.state.register.find('D001')!.contact, '9000000000');
+
+      // Nothing was sent, so nothing was issued.
+      expect(notifier.state.register.find('D001')!.issues, hasLength(1));
+    });
+
+    testWidgets('correcting it to an empty name is refused', (tester) async {
+      await _show(
+        tester,
+        const DairyScreen('D001'),
+        register: Register([_dairy()]),
+      );
+
+      await tester.tap(find.byTooltip('Correct these details'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '  ');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Enter the dairy name'), findsOneWidget);
+      expect(find.byType(EditDairy), findsOneWidget);
     });
 
     testWidgets('does not break when the dairy is gone', (tester) async {
