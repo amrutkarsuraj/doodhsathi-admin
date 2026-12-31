@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../data/dairy.dart';
-import 'look.dart';
+import 'nav.dart';
+import 'shell.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 /// The key, ready to send.
 ///
-/// Shown on its own page rather than in a dialog, because this is the thing
-/// the whole tool exists to produce and it gets read, copied and sometimes
-/// read aloud over a phone.
+/// A page of its own rather than a dialog, because this is the thing the
+/// whole tool exists to produce. It gets read, copied, and sometimes read
+/// aloud down a telephone.
 class KeyScreen extends StatelessWidget {
   const KeyScreen({
     super.key,
     required this.dairy,
     required this.issue,
+    required this.nav,
     this.heading = 'Licence issued',
   });
 
   final Dairy dairy;
   final Issue issue;
+  final Nav nav;
   final String heading;
 
   /// What gets pasted into WhatsApp: a line the dairy can understand, then
   /// the key. The greeting matters — a bare block of base64 arriving on a
-  /// phone looks like something to be deleted.
+  /// phone looks like something to delete.
   String get message => [
     'DoodhSathi licence for ${dairy.name} (${dairy.code})',
     'Valid until ${dayMonthYear.format(issue.expiresAt)}',
@@ -35,64 +39,102 @@ class KeyScreen extends StatelessWidget {
   ].join('\n');
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(heading)),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          '${dairy.name} (${dairy.code})',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Valid until ${dayMonthYear.format(issue.expiresAt)}'
-          '${issue.centres == 0 ? '' : ' · ${issue.centres} centres'}'
-          '${issue.amountPaid == 0 ? '' : ' · ${rupees.format(issue.amountPaid)}'}',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 20),
-        ButtonRow([
-          FilledButton.icon(
-            onPressed: () => _copy(context, message, 'Message copied — paste it into WhatsApp'),
-            icon: const Icon(Icons.chat_outlined),
-            label: const Text('Copy message for WhatsApp'),
+  Widget build(BuildContext context) => Column(
+    children: [
+      PaneHeader(
+        title: heading,
+        note: '${dairy.name}  ·  ${dairy.code}',
+        onBack: nav.back,
+        actions: [
+          TextButton.icon(
+            onPressed: () => nav.openDairy(dairy.code),
+            icon: const Icon(Icons.person_outline, size: 19),
+            label: const Text('Open the dairy'),
           ),
-          OutlinedButton.icon(
-            onPressed: () => _copy(context, issue.keyText, 'Key copied'),
-            icon: const Icon(Icons.key_outlined),
-            label: const Text('Copy the key only'),
-          ),
-        ]),
-        const SizedBox(height: 20),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SelectableText(
-              message,
-              style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
+        ],
+      ),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.all(Gap.l),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(Gap.l),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.check_circle,
+                          color: Brand.success,
+                          size: 21,
+                        ),
+                        const SizedBox(width: Gap.s + 2),
+                        Expanded(
+                          child: Text(
+                            'Valid until '
+                            '${dayMonthYear.format(issue.expiresAt)}'
+                            '${issue.centres == 0 ? '' : '  ·  ${issue.centres} centres'}'
+                            '${issue.amountPaid == 0 ? '' : '  ·  ${rupees.format(issue.amountPaid)}'}',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Gap.m),
+                    ButtonRow([
+                      FilledButton.icon(
+                        onPressed: () => copyAndSay(
+                          context,
+                          message,
+                          'Message copied — paste it into WhatsApp',
+                        ),
+                        icon: const Icon(Icons.chat_outlined, size: 19),
+                        label: const Text('Copy message for WhatsApp'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => copyAndSay(
+                          context,
+                          issue.keyText,
+                          'Key copied',
+                        ),
+                        icon: const Icon(Icons.key_outlined, size: 19),
+                        label: const Text('Copy the key only'),
+                      ),
+                    ]),
+                  ],
+                ),
+              ),
             ),
-          ),
+            const SizedBox(height: Gap.l),
+            const SectionHeading(
+              'What they receive',
+              note: 'Exactly this, greeting and all.',
+            ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(Gap.m),
+                child: SelectableText(
+                  message,
+                  style: const TextStyle(
+                    fontFamily: 'Menlo',
+                    fontSize: 12,
+                    height: 1.5,
+                    color: Brand.ink,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: Gap.m),
+            Text(
+              'This key is kept against the dairy, so it can be sent again '
+              'later without issuing a new one.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-        Text(
-          'This key is kept against the dairy, so it can be sent again '
-          'later without issuing a new one.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    ),
+      ),
+    ],
   );
-
-  static Future<void> _copy(
-    BuildContext context,
-    String text,
-    String said,
-  ) async {
-    await Clipboard.setData(ClipboardData(text: text));
-
-    if (!context.mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said)));
-  }
 }

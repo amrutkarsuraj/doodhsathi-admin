@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'ui/home_screen.dart';
-import 'ui/look.dart';
+import 'ui/shell.dart';
+import 'ui/theme.dart';
 
 void main() => runApp(const ProviderScope(child: AdminApp()));
 
@@ -14,6 +14,6 @@ class AdminApp extends StatelessWidget {
     title: 'DoodhSathi licences',
     debugShowCheckedModeBanner: false,
     theme: adminTheme(),
-    home: const HomeScreen(),
+    home: const AdminShell(),
   );
 }

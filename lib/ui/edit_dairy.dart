@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/admin_state.dart';
 import '../data/dairy.dart';
-import 'look.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 /// Correcting what is known about a dairy, without issuing anything.
 ///
@@ -81,16 +82,16 @@ class _EditDairyState extends ConsumerState<EditDairy> {
           children: [
             if (_complaint != null) ...[
               Trouble(_complaint!),
-              const SizedBox(height: 16),
+              const SizedBox(height: Gap.m),
             ],
             Field(label: 'Dairy name', controller: _name),
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.m),
             Field(label: 'Phone', controller: _contact),
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.m),
             Field(label: 'Village', controller: _village),
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.m),
             Field(label: 'Notes', controller: _notes, lines: 3),
-            const SizedBox(height: 8),
+            const SizedBox(height: Gap.s),
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
